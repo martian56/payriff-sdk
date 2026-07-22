@@ -47,7 +47,8 @@ export function createOrder(d: Defaults, options: CreateOrderOptions): Call {
 }
 
 export function getOrder(orderId: string): Call {
-  return { method: 'POST', path: `/api/v3/orders/${encodeURIComponent(orderId)}` }
+  // The docs say POST. The API answers POST with 405 and only accepts GET.
+  return { method: 'GET', path: `/api/v3/orders/${encodeURIComponent(orderId)}` }
 }
 
 export function refund(options: RefundOptions): Call {

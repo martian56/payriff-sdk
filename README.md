@@ -90,7 +90,7 @@ Pass your own `fetch` if you need requests to go through a proxy or an instrumen
 |---|---|
 | `createOrder` | `POST /api/v3/orders` |
 | `reserve` | `POST /api/v3/orders` with `operation=PRE_AUTH` |
-| `getOrder` | `POST /api/v3/orders/{id}` |
+| `getOrder` | `GET /api/v3/orders/{id}` |
 | `complete` | `POST /api/v3/complete` |
 | `refund` | `POST /api/v3/refund` |
 | `autoPay` | `POST /api/v3/autoPay` |
@@ -99,9 +99,10 @@ Pass your own `fetch` if you need requests to go through a proxy or an instrumen
 | `createInvoice` | `POST /api/v2/invoices` |
 | `getInvoice` | `POST /api/v2/get-invoice` |
 
-A couple of things worth knowing. Order information is a `POST` even though it only reads, with
-the id in the path. And `/api/v3/payout` moves money between Payriff merchant wallets, so
-`transfer` seemed the honest name for it; if you were hoping for a bank payout, this isn't it.
+A couple of things worth knowing. The docs describe order information as a `POST`, but the API
+answers that with a 405 and only takes `GET`, which is what this does. And `/api/v3/payout` moves
+money between Payriff merchant wallets, so `transfer` seemed the honest name for it; if you were
+hoping for a bank payout, this isn't it.
 
 Bulk invoice and bulk payout are dashboard features driven by spreadsheet upload. There is no API
 behind them, so there's nothing here for them either.

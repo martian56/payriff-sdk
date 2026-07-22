@@ -106,10 +106,11 @@ describe('requests', () => {
     expect(seen.body?.threeDS).toBe(true)
   })
 
-  it('posts to the order path instead of getting it', async () => {
+  // The docs say POST, but the live API answers POST with 405 and wants GET.
+  it('gets the order path', async () => {
     const { client, seen } = recording(ok({ orderId: 'o9' }))
     await client.getOrder('o9')
-    expect(seen.method).toBe('POST')
+    expect(seen.method).toBe('GET')
     expect(seen.path).toBe('/api/v3/orders/o9')
     expect(seen.body).toBeNull()
   })
