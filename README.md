@@ -33,7 +33,7 @@ receive the result.
 
 ```ts
 import express from 'express'
-import { GatewayError, PayriffClient, parseCallback } from 'payriff-sdk'
+import { GatewayError, parseCallback, PaymentStatus, PayriffClient } from 'payriff-sdk'
 
 const app = express()
 app.use(express.json())
@@ -71,7 +71,11 @@ app.post('/payriff/callback', async (req, res) => {
 
   if (order.settled) {
     await cart.markPaid()
-  } else if (['DECLINED', 'CANCELED'].includes(order.paymentStatus ?? '')) {
+  } else if (
+    ([PaymentStatus.DECLINED, PaymentStatus.CANCELED] as string[]).includes(
+      order.paymentStatus ?? '',
+    )
+  ) {
     await cart.markFailed(order.paymentStatus!)
   }
 
@@ -139,11 +143,13 @@ if (order.settled) {
 ## Configuration
 
 ```ts
+import { Currency, Language, PayriffClient } from 'payriff-sdk'
+
 const client = new PayriffClient({
   secretKey: 'your-secret-key',
   merchantId: 'ES100000',
-  currency: 'AZN',
-  language: 'EN',
+  currency: Currency.AZN,
+  language: Language.EN,
   callbackUrl: 'https://shop.example/payriff/callback',
   timeout: 30_000,
 })
@@ -236,7 +242,9 @@ order.raw             // untouched body
 
 ## Enums
 
-Each one is a const object with a matching type, so you get both the values and the union.
+Each one is a const object with a matching type, so you get both the values and the union. Every
+member is a plain string, so a raw string still works anywhere an enum is accepted; the enum is
+what stops a typo reaching the gateway.
 
 ```ts
 import { Currency, Language, PaymentStatus } from 'payriff-sdk'

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Enums are used everywhere the SDK builds a request or compares a result, instead of the bare
+  strings that were still in a few defaults. The README examples follow suit.
+
 ## 0.1.0
 
 First release.

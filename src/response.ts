@@ -1,4 +1,4 @@
-import { isHeld, isSettled, RESULT_CODES } from './enums'
+import { isHeld, isSettled, RESULT_CODES, ResultCode } from './enums'
 
 function asString(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value)
@@ -29,7 +29,7 @@ export class PayriffResponse {
   }
 
   get ok(): boolean {
-    return this.code === '00000'
+    return this.code === ResultCode.SUCCESS
   }
 
   /** Whatever came back under payload. Transfer answers with a bare string. */
