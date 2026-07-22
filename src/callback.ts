@@ -49,8 +49,8 @@ export function parseCallback(data: Record<string, unknown>): PayriffCallback {
     cardUuid: cardUuid == null ? null : String(cardUuid),
     metadata: isRecord(source.metadata) ? source.metadata : {},
     customFields: isRecord(source.customFields) ? source.customFields : {},
-    authorized: isHeld(operationType, status),
-    settled: isSettled(operationType, status),
+    authorized: isHeld(status),
+    settled: isSettled(status),
     raw: data,
   }
 }

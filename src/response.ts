@@ -73,12 +73,12 @@ export class PayriffResponse {
 
   /** Funds are held by a pre-authorisation. Capture them with complete(). */
   get authorized(): boolean {
-    return isHeld(this.operationType, this.paymentStatus)
+    return isHeld(this.paymentStatus)
   }
 
   /** Whether the money actually moved. A held pre-authorisation does not count. */
   get settled(): boolean {
-    return isSettled(this.operationType, this.paymentStatus)
+    return isSettled(this.paymentStatus)
   }
 
   get transactions(): Record<string, unknown>[] {

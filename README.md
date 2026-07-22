@@ -44,15 +44,19 @@ charge.settled       // false
 
 Gate your fulfilment on `settled`.
 
-A pre-authorisation needs the same care. It reports `paymentStatus: APPROVED`, the same word a
-completed sale uses, but the money is only held. `settled` accounts for that and stays `false`
-until you capture; `authorized` is the flag for a live hold.
+A hold is different again. A genuine pre-authorisation reports `PREAUTH_APPROVED`, and that is
+the only status where money is reserved rather than taken. `settled` stays `false` for it and
+`authorized` turns `true`.
 
 ```ts
 const hold = await client.getOrder(orderId)
 hold.authorized // true, the funds are reserved
 hold.settled    // false, nothing has moved yet
 ```
+
+Watch out for accounts without pre-authorisation enabled. There, an order sent with
+`operation=PRE_AUTH` is charged like an ordinary sale and comes back `APPROVED`, which `settled`
+correctly reports as paid. Check `authorized`, not the operation you asked for.
 
 ### Callbacks aren't signed
 
@@ -245,7 +249,7 @@ against a real account and the parsing is built from the recorded bodies.
 | create order, and the CREATED to PENDING to APPROVED or DECLINED lifecycle | complete, a capture |
 | pre-authorisation, including that a hold reports APPROVED | auto pay |
 | order lookup, which is a GET despite the docs saying POST | card save and its refund |
-| refund, which answers with a null payload | invoice create and lookup |
+| refund, which answers with a null payload, on both a purchase and a pre-auth | invoice create and lookup |
 | the callback envelope, for a declined purchase | wallet transfer |
 | result codes 15400, 15000 and 01000, and the 4xx behaviour | |
 

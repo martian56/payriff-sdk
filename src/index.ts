@@ -9,6 +9,7 @@ export {
   CURRENCY_NUMERIC,
   Currency,
   GatewayResult,
+  HELD_PAYMENT_STATUSES,
   InstallmentProduct,
   InvoiceStatus,
   Language,

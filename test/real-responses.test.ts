@@ -61,9 +61,17 @@ describe('real gateway responses', () => {
     expect(result.orderId).toBe('26dd7783-0122-4f65-befe-31938011a5b3')
   })
 
-  // A pre-authorisation reports APPROVED for a hold. The money has not moved.
-  it('does not read a held pre-auth as settled', () => {
+  // Refunding one of these succeeded against the live gateway, so it really settled.
+  it('reads a pre-auth that reports approved as settled', () => {
     const result = new PayriffResponse(order('PRE_AUTH', 'APPROVED'))
+
+    expect(result.settled).toBe(true)
+    expect(result.authorized).toBe(false)
+  })
+
+  // complete() refuses anything that is not preauth-approved, so this is the real hold.
+  it('does not read a genuine hold as settled', () => {
+    const result = new PayriffResponse(order('PRE_AUTH', 'PREAUTH_APPROVED'))
 
     expect(result.authorized).toBe(true)
     expect(result.settled).toBe(false)
@@ -132,10 +140,13 @@ describe('real callbacks', () => {
     expect(callback.cardUuid).toBe('3e09d9e0-a378-4673-bf1b-4935c7793ebe')
   })
 
-  it('reads a pre-auth callback as held, not settled', () => {
-    const callback = parseCallback(order('PRE_AUTH', 'APPROVED'))
+  it('reads a pre-auth callback as held only when it says so', () => {
+    const approved = parseCallback(order('PRE_AUTH', 'APPROVED'))
+    expect(approved.settled).toBe(true)
+    expect(approved.authorized).toBe(false)
 
-    expect(callback.authorized).toBe(true)
-    expect(callback.settled).toBe(false)
+    const held = parseCallback(order('PRE_AUTH', 'PREAUTH_APPROVED'))
+    expect(held.authorized).toBe(true)
+    expect(held.settled).toBe(false)
   })
 })

@@ -110,20 +110,21 @@ export const PAYMENT_STATUS_CODES = {
 
 export const SETTLED_PAYMENT_STATUSES: ReadonlySet<string> = new Set([
   PaymentStatus.APPROVED,
-  PaymentStatus.PREAUTH_APPROVED,
   PaymentStatus.PAID,
   PaymentStatus.COMPLETED,
   PaymentStatus.ACCEPTED,
 ])
 
-/** A pre-authorisation reports APPROVED for a hold, the same word a sale uses. */
-export function isHeld(operationType: string | undefined, status: string | undefined): boolean {
-  return operationType === Operation.PRE_AUTH && status === PaymentStatus.APPROVED
+// A hold, not a payment. complete() turns one of these into money; until then there is
+// nothing to refund and nothing to ship against.
+export const HELD_PAYMENT_STATUSES: ReadonlySet<string> = new Set([PaymentStatus.PREAUTH_APPROVED])
+
+export function isHeld(status: string | undefined): boolean {
+  return status !== undefined && HELD_PAYMENT_STATUSES.has(status)
 }
 
-export function isSettled(operationType: string | undefined, status: string | undefined): boolean {
-  if (!status || !SETTLED_PAYMENT_STATUSES.has(status)) return false
-  return !isHeld(operationType, status)
+export function isSettled(status: string | undefined): boolean {
+  return status !== undefined && SETTLED_PAYMENT_STATUSES.has(status)
 }
 
 export const ResultCode = {
