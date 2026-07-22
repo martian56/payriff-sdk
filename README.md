@@ -235,6 +235,23 @@ published test cards:
 `test/sandbox.test.ts` runs when `PAYRIFF_SECRET_KEY` is set and skips when it isn't, so a
 checkout without a key still passes.
 
+## What has been checked against the live gateway
+
+Payriff's docs turned out to disagree with the API in a few places, so the flows below were run
+against a real account and the parsing is built from the recorded bodies.
+
+| Verified | Inferred from the docs only |
+|---|---|
+| create order, and the CREATED to PENDING to APPROVED or DECLINED lifecycle | complete, a capture |
+| pre-authorisation, including that a hold reports APPROVED | auto pay |
+| order lookup, which is a GET despite the docs saying POST | card save and its refund |
+| refund, which answers with a null payload | invoice create and lookup |
+| the callback envelope, for a declined purchase | wallet transfer |
+| result codes 15400, 15000 and 01000, and the 4xx behaviour | |
+
+Autopay and invoice creation are not switched on for the account used, so those paths could not
+be exercised. Treat the right hand column as untested and report anything that looks wrong.
+
 ## Licence
 
 MIT. Not affiliated with Payriff.
