@@ -104,6 +104,9 @@ answers that with a 405 and only takes `GET`, which is what this does. And `/api
 money between Payriff merchant wallets, so `transfer` seemed the honest name for it; if you were
 hoping for a bank payout, this isn't it.
 
+The v2 invoice endpoints want `merchant` set and refuse the call without it. The v3 order
+endpoints do not care, so set `merchantId` on the client if you touch invoices.
+
 Bulk invoice and bulk payout are dashboard features driven by spreadsheet upload. There is no API
 behind them, so there's nothing here for them either.
 
