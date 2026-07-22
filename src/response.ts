@@ -1,4 +1,4 @@
-import { RESULT_CODES, SETTLED_PAYMENT_STATUSES } from './enums'
+import { isHeld, isSettled, RESULT_CODES } from './enums'
 
 function asString(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value)
@@ -67,10 +67,18 @@ export class PayriffResponse {
     return asString(this.data.paymentStatus)
   }
 
-  /** Whether the money actually moved. Check this, not ok, before you fulfil. */
+  get operationType(): string | undefined {
+    return asString(this.data.operationType)
+  }
+
+  /** Funds are held by a pre-authorisation. Capture them with complete(). */
+  get authorized(): boolean {
+    return isHeld(this.operationType, this.paymentStatus)
+  }
+
+  /** Whether the money actually moved. A held pre-authorisation does not count. */
   get settled(): boolean {
-    const status = this.paymentStatus
-    return status === undefined ? false : SETTLED_PAYMENT_STATUSES.has(status)
+    return isSettled(this.operationType, this.paymentStatus)
   }
 
   get transactions(): Record<string, unknown>[] {

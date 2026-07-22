@@ -116,6 +116,16 @@ export const SETTLED_PAYMENT_STATUSES: ReadonlySet<string> = new Set([
   PaymentStatus.ACCEPTED,
 ])
 
+/** A pre-authorisation reports APPROVED for a hold, the same word a sale uses. */
+export function isHeld(operationType: string | undefined, status: string | undefined): boolean {
+  return operationType === Operation.PRE_AUTH && status === PaymentStatus.APPROVED
+}
+
+export function isSettled(operationType: string | undefined, status: string | undefined): boolean {
+  if (!status || !SETTLED_PAYMENT_STATUSES.has(status)) return false
+  return !isHeld(operationType, status)
+}
+
 export const ResultCode = {
   SUCCESS: '00000',
   WARNING: '01000',

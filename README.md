@@ -44,6 +44,16 @@ charge.settled       // false
 
 Gate your fulfilment on `settled`.
 
+A pre-authorisation needs the same care. It reports `paymentStatus: APPROVED`, the same word a
+completed sale uses, but the money is only held. `settled` accounts for that and stays `false`
+until you capture; `authorized` is the flag for a live hold.
+
+```ts
+const hold = await client.getOrder(orderId)
+hold.authorized // true, the funds are reserved
+hold.settled    // false, nothing has moved yet
+```
+
 ### Callbacks aren't signed
 
 There is no HMAC and no shared secret in the body, so there's nothing to verify. Anyone who
@@ -152,6 +162,8 @@ order.code            // '00000'
 order.codeName        // 'SUCCESS'
 order.ok              // the call was accepted
 order.settled         // money actually moved
+order.authorized      // funds held by a pre-authorisation, not yet captured
+order.operationType   // 'PURCHASE', 'PRE_AUTH', ...
 order.orderId, order.sessionId, order.transactionId, order.paymentUrl
 order.paymentStatus   // 'PAID', 'CANCELED', ...
 order.transactions    // per attempt: card mask, RRN, channel

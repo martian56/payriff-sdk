@@ -1,32 +1,24 @@
-import { SETTLED_PAYMENT_STATUSES } from './enums'
+import { isHeld, isSettled } from './enums'
 
 export interface PayriffCallback {
   orderId: string
   status: string
+  operationType: string
   amount: number
   currency: string
   transactionId: string | null
   cardUuid: string | null
   metadata: Record<string, unknown>
+  customFields: Record<string, unknown>
+  /** Funds are held by a pre-authorisation. Capture them with complete(). */
+  authorized: boolean
+  /** Whether the money actually moved. A held pre-authorisation does not count. */
   settled: boolean
   raw: Record<string, unknown>
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function firstCardUuid(source: Record<string, unknown>): string | null {
-  if (source.cardUuid != null) return String(source.cardUuid)
-
-  const transactions = source.transactions
-  if (!Array.isArray(transactions) || transactions.length === 0) return null
-
-  const first = transactions[0]
-  if (!isRecord(first)) return null
-
-  const details = first.cardDetails
-  return isRecord(details) && details.uuid != null ? String(details.uuid) : null
 }
 
 /**
@@ -36,18 +28,29 @@ function firstCardUuid(source: Record<string, unknown>): string | null {
 export function parseCallback(data: Record<string, unknown>): PayriffCallback {
   const source = isRecord(data.payload) ? data.payload : data
 
+  const transactions = source.transactions
+  const first = Array.isArray(transactions) && isRecord(transactions[0]) ? transactions[0] : {}
+  const details = isRecord(first.cardDetails) ? first.cardDetails : {}
+
   const status = String(source.paymentStatus ?? source.orderStatus ?? '')
-  const transaction = source.transactionId ?? source.paymentId
+  const operationType = String(source.operationType ?? '')
+
+  // Callbacks carry no transactionId; the identity is the transaction's own uuid.
+  const transaction = source.transactionId ?? source.paymentId ?? first.uuid
+  const cardUuid = source.cardUuid ?? details.uuid
 
   return {
     orderId: String(source.orderId ?? ''),
     status,
+    operationType,
     amount: source.amount == null ? 0 : Number(source.amount),
     currency: String(source.currencyType ?? source.currency ?? ''),
     transactionId: transaction == null ? null : String(transaction),
-    cardUuid: firstCardUuid(source),
+    cardUuid: cardUuid == null ? null : String(cardUuid),
     metadata: isRecord(source.metadata) ? source.metadata : {},
-    settled: SETTLED_PAYMENT_STATUSES.has(status),
+    customFields: isRecord(source.customFields) ? source.customFields : {},
+    authorized: isHeld(operationType, status),
+    settled: isSettled(operationType, status),
     raw: data,
   }
 }
